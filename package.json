@@ -1,0 +1,22 @@
+{
+  "name": "edgepower-admin-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deployable admin console for the EdgePower coordinator API.",
+  "scripts": {
+    "dev": "node scripts/serve.js .",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/serve.js dist",
+    "test": "node --test tests",
+    "syntax": "node --check src/api.js && node --check src/app.js && node --check src/format.js && node --check scripts/build.js && node --check scripts/serve.js",
+    "verify": "npm run syntax && npm test && npm run build"
+  },
+  "keywords": [
+    "edgepower",
+    "admin",
+    "coordinator",
+    "dashboard"
+  ],
+  "license": "MIT"
+}

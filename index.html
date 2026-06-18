@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="EdgePower Admin UI for coordinator health, nodes, jobs, and audit events."
+    />
+    <title>EdgePower Admin</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar" aria-label="Primary">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">EP</div>
+          <div>
+            <p class="eyebrow">EdgePower</p>
+            <h1>Coordinator Admin</h1>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-tab active" type="button" data-tab="overview">
+            <span aria-hidden="true">+</span>
+            Overview
+          </button>
+          <button class="nav-tab" type="button" data-tab="jobs">
+            <span aria-hidden="true">#</span>
+            Jobs
+          </button>
+          <button class="nav-tab" type="button" data-tab="events">
+            <span aria-hidden="true">@</span>
+            Events
+          </button>
+        </nav>
+
+        <section class="connection-panel" aria-labelledby="connection-title">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Connection</p>
+              <h2 id="connection-title">Coordinator URL</h2>
+            </div>
+            <span class="status-pill unknown" id="connectionStatus">Idle</span>
+          </div>
+          <form id="settingsForm" class="settings-form">
+            <label for="coordinatorUrl">Base URL</label>
+            <div class="input-row">
+              <input
+                id="coordinatorUrl"
+                name="coordinatorUrl"
+                type="url"
+                inputmode="url"
+                placeholder="http://localhost:8787"
+                autocomplete="off"
+                required
+              />
+              <button class="icon-button" type="submit" title="Save coordinator URL" aria-label="Save coordinator URL">
+                <span aria-hidden="true">OK</span>
+              </button>
+            </div>
+          </form>
+          <button id="refreshButton" class="secondary-button full" type="button">Refresh now</button>
+        </section>
+      </aside>
+
+      <main class="main-shell">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operations</p>
+            <h2 id="viewTitle">Overview</h2>
+          </div>
+          <div class="topbar-actions">
+            <span id="lastUpdated" class="muted">Not refreshed yet</span>
+            <label class="toggle">
+              <input id="autoRefresh" type="checkbox" checked />
+              <span>Auto refresh</span>
+            </label>
+          </div>
+        </header>
+
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <section class="view active" id="overviewView">
+          <div class="summary-grid" id="summaryGrid"></div>
+
+          <div class="content-grid">
+            <section class="panel" aria-labelledby="nodes-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Fleet</p>
+                  <h3 id="nodes-title">Nodes</h3>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Node</th>
+                      <th>Status</th>
+                      <th>Capacity</th>
+                      <th>Last Seen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nodesTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="recent-events-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Audit</p>
+                  <h3 id="recent-events-title">Recent Events</h3>
+                </div>
+              </div>
+              <div class="event-list" id="recentEvents"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="jobsView">
+          <div class="job-layout">
+            <section class="panel" aria-labelledby="create-job-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Allowlisted</p>
+                  <h3 id="create-job-title">Create Job</h3>
+                </div>
+              </div>
+
+              <form id="jobForm" class="job-form">
+                <label for="jobKind">Job type</label>
+                <select id="jobKind" name="kind">
+                  <option value="echo">echo</option>
+                  <option value="sha256">sha256</option>
+                  <option value="sleep">sleep</option>
+                  <option value="checksum">checksum</option>
+                </select>
+
+                <div id="jobFields" class="job-fields"></div>
+
+                <label for="targetNode">Target node</label>
+                <input id="targetNode" name="targetNode" type="text" placeholder="Optional node id" autocomplete="off" />
+
+                <button class="primary-button" type="submit">Create allowlisted job</button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="jobs-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Queue</p>
+                  <h3 id="jobs-title">Jobs</h3>
+                </div>
+                <select id="jobFilter" aria-label="Filter jobs">
+                  <option value="all">All jobs</option>
+                  <option value="queued">Queued</option>
+                  <option value="running">Running</option>
+                  <option value="succeeded">Succeeded</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </div>
+              <div class="table-wrap tall">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Job</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                      <th>Node</th>
+                      <th>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jobsTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel detail-panel" aria-labelledby="job-detail-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Selected</p>
+                  <h3 id="job-detail-title">Job Detail</h3>
+                </div>
+                <button id="pollSelectedJob" class="secondary-button" type="button">Poll status</button>
+              </div>
+              <pre id="jobDetail" class="detail-output">Select a job to inspect coordinator status.</pre>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="eventsView">
+          <section class="panel" aria-labelledby="events-title">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Immutable Trail</p>
+                <h3 id="events-title">Audit Events</h3>
+              </div>
+            </div>
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Subject</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
